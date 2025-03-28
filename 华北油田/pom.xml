@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<华北油田:project xmlns:华北油田="http://maven.apache.org/POM/4.0.0"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <华北油田:modelVersion>4.0.0</华北油田:modelVersion>
+
+    <华北油田:groupId>org.example</华北油田:groupId>
+    <华北油田:artifactId>华北油田</华北油田:artifactId>
+    <华北油田:version>1.0-SNAPSHOT</华北油田:version>
+
+    <华北油田:properties>
+        <华北油田:maven.compiler.source>8</华北油田:maven.compiler.source>
+        <华北油田:maven.compiler.target>8</华北油田:maven.compiler.target>
+    </华北油田:properties>
+
+</华北油田:project>

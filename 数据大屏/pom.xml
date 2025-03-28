@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<数据大屏:project xmlns:数据大屏="http://maven.apache.org/POM/4.0.0"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <数据大屏:modelVersion>4.0.0</数据大屏:modelVersion>
+
+    <数据大屏:groupId>org.example</数据大屏:groupId>
+    <数据大屏:artifactId>数据大屏</数据大屏:artifactId>
+    <数据大屏:version>1.0-SNAPSHOT</数据大屏:version>
+
+    <数据大屏:properties>
+        <数据大屏:maven.compiler.source>8</数据大屏:maven.compiler.source>
+        <数据大屏:maven.compiler.target>8</数据大屏:maven.compiler.target>
+    </数据大屏:properties>
+
+</数据大屏:project>

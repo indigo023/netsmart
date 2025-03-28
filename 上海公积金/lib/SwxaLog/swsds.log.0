@@ -1,0 +1,131 @@
+2024-07-18 11:20:15:001 [Thread-1] SEVERE [com.sansec.net.pool.basic.DevicePoolBasic.openPool()] - DeviceSession -[1]-  DeviceInfo{name='HSM1', index=1, ip='192.168.201.215', port=8008, connectTimeout=5, serviceTimeout=5, heartbeat=10, poolSize=10, ssl=false, status=1} ,cant connect.
+com.sansec.net.NetException: DeviceInfo{name='HSM1', index=1, ip='192.168.201.215', port=8008, connectTimeout=5, serviceTimeout=5, heartbeat=10, poolSize=10, ssl=false, status=1} can not connect
+	at com.sansec.net.pool.lpool.LongDeviceSession.openDevice(LongDeviceSession.java:101)
+	at com.sansec.net.pool.basic.DevicePoolBasic.openPool(DevicePoolBasic.java:40)
+	at com.sansec.net.NetPool.<init>(NetPool.java:40)
+	at com.sansec.devicev4.crypto_hsm.sds.CMDCrypto.initCrypto(CMDCrypto.java:85)
+	at com.sansec.devicev4.crypto_hsm.SDSCryptoFactory.newInstance(SDSCryptoFactory.java:199)
+	at com.sansec.devicev4.crypto_hsm.SDSCryptoFactory.newInstance(SDSCryptoFactory.java:155)
+	at com.sansec.devicev4.crypto_hsm.SDSCryptoFactory.getInstance(SDSCryptoFactory.java:56)
+	at com.sansec.devicev4.crypto_hsm.SDSCryptoFactory.getInstance(SDSCryptoFactory.java:43)
+	at com.sansec.devicev4.SwxaDeviceFactory.getInstance(SwxaDeviceFactory.java:78)
+	at com.sansec.jce.provider.SwxaProvider.<init>(SwxaProvider.java:137)
+	at com.sansec.demo.provider.AddProvider.main(AddProvider.java:20)
+	at com.sansec.demo.Main.main(Main.java:14)
+Caused by: com.sansec.net.SocketException: Try to connect to hsm failed again
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:114)
+	at com.sansec.net.pool.lpool.LongDeviceSession.openDevice(LongDeviceSession.java:95)
+	... 11 more
+Caused by: java.net.SocketTimeoutException: connect timed out
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:85)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:350)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:206)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:188)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:172)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.net.Socket.connect(Socket.java:607)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.connectSocket(DeviceSocketBasic.java:157)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:107)
+	... 12 more
+2024-07-18 11:20:15:001 [Thread-1] SEVERE [com.sansec.devicev4.crypto_hsm.SDSCryptoFactory.newInstance()] - Device initialization failed
+com.sansec.devicev4.api.CryptoException: com.sansec.net.NetException: DeviceSession -- all HSM can not connect
+	at com.sansec.devicev4.crypto_hsm.sds.CMDCrypto.initCrypto(CMDCrypto.java:87)
+	at com.sansec.devicev4.crypto_hsm.SDSCryptoFactory.newInstance(SDSCryptoFactory.java:199)
+	at com.sansec.devicev4.crypto_hsm.SDSCryptoFactory.newInstance(SDSCryptoFactory.java:155)
+	at com.sansec.devicev4.crypto_hsm.SDSCryptoFactory.getInstance(SDSCryptoFactory.java:56)
+	at com.sansec.devicev4.crypto_hsm.SDSCryptoFactory.getInstance(SDSCryptoFactory.java:43)
+	at com.sansec.devicev4.SwxaDeviceFactory.getInstance(SwxaDeviceFactory.java:78)
+	at com.sansec.jce.provider.SwxaProvider.<init>(SwxaProvider.java:137)
+	at com.sansec.demo.provider.AddProvider.main(AddProvider.java:20)
+	at com.sansec.demo.Main.main(Main.java:14)
+Caused by: com.sansec.net.NetException: DeviceSession -- all HSM can not connect
+	at com.sansec.net.pool.basic.DevicePoolBasic.openPool(DevicePoolBasic.java:49)
+	at com.sansec.net.NetPool.<init>(NetPool.java:40)
+	at com.sansec.devicev4.crypto_hsm.sds.CMDCrypto.initCrypto(CMDCrypto.java:85)
+	... 8 more
+2024-07-18 11:20:25:012 [Thread-25] SEVERE [com.sansec.net.pool.lpool.LongDeviceSession$1.run()] - DeviceInfo{name='HSM1', index=1, ip='192.168.201.215', port=8008, connectTimeout=5, serviceTimeout=5, heartbeat=10, poolSize=10, ssl=false, status=1} ,cant connect.
+com.sansec.net.SocketException: Try to connect to hsm failed again
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:114)
+	at com.sansec.net.pool.lpool.LongDeviceSession$1.run(LongDeviceSession.java:122)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.net.SocketTimeoutException: connect timed out
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:85)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:350)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:206)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:188)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:172)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.net.Socket.connect(Socket.java:607)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.connectSocket(DeviceSocketBasic.java:157)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:107)
+	... 2 more
+2024-07-18 11:20:35:025 [Thread-25] SEVERE [com.sansec.net.pool.lpool.LongDeviceSession$1.run()] - DeviceInfo{name='HSM1', index=1, ip='192.168.201.215', port=8008, connectTimeout=5, serviceTimeout=5, heartbeat=10, poolSize=10, ssl=false, status=1} ,cant connect.
+com.sansec.net.SocketException: Try to connect to hsm failed again
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:114)
+	at com.sansec.net.pool.lpool.LongDeviceSession$1.run(LongDeviceSession.java:122)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.net.SocketTimeoutException: connect timed out
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:85)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:350)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:206)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:188)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:172)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.net.Socket.connect(Socket.java:607)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.connectSocket(DeviceSocketBasic.java:157)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:107)
+	... 2 more
+2024-07-18 11:20:45:033 [Thread-25] SEVERE [com.sansec.net.pool.lpool.LongDeviceSession$1.run()] - DeviceInfo{name='HSM1', index=1, ip='192.168.201.215', port=8008, connectTimeout=5, serviceTimeout=5, heartbeat=10, poolSize=10, ssl=false, status=1} ,cant connect.
+com.sansec.net.SocketException: Try to connect to hsm failed again
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:114)
+	at com.sansec.net.pool.lpool.LongDeviceSession$1.run(LongDeviceSession.java:122)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.net.SocketTimeoutException: connect timed out
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:85)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:350)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:206)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:188)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:172)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.net.Socket.connect(Socket.java:607)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.connectSocket(DeviceSocketBasic.java:157)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:107)
+	... 2 more
+2024-07-18 11:20:55:046 [Thread-25] SEVERE [com.sansec.net.pool.lpool.LongDeviceSession$1.run()] - DeviceInfo{name='HSM1', index=1, ip='192.168.201.215', port=8008, connectTimeout=5, serviceTimeout=5, heartbeat=10, poolSize=10, ssl=false, status=1} ,cant connect.
+com.sansec.net.SocketException: Try to connect to hsm failed again
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:114)
+	at com.sansec.net.pool.lpool.LongDeviceSession$1.run(LongDeviceSession.java:122)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.net.SocketTimeoutException: connect timed out
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:85)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:350)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:206)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:188)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:172)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.net.Socket.connect(Socket.java:607)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.connectSocket(DeviceSocketBasic.java:157)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:107)
+	... 2 more
+2024-07-18 11:21:05:068 [Thread-25] SEVERE [com.sansec.net.pool.lpool.LongDeviceSession$1.run()] - DeviceInfo{name='HSM1', index=1, ip='192.168.201.215', port=8008, connectTimeout=5, serviceTimeout=5, heartbeat=10, poolSize=10, ssl=false, status=1} ,cant connect.
+com.sansec.net.SocketException: Try to connect to hsm failed again
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:114)
+	at com.sansec.net.pool.lpool.LongDeviceSession$1.run(LongDeviceSession.java:122)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.net.SocketTimeoutException: connect timed out
+	at java.net.DualStackPlainSocketImpl.waitForConnect(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketConnect(DualStackPlainSocketImpl.java:85)
+	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:350)
+	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:206)
+	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:188)
+	at java.net.PlainSocketImpl.connect(PlainSocketImpl.java:172)
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:392)
+	at java.net.Socket.connect(Socket.java:607)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.connectSocket(DeviceSocketBasic.java:157)
+	at com.sansec.net.pool.socket.DeviceSocketBasic.login(DeviceSocketBasic.java:107)
+	... 2 more

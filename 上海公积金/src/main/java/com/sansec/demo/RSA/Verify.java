@@ -1,0 +1,40 @@
+package com.sansec.demo.RSA;
+
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.security.NoSuchProviderException;
+import java.security.PublicKey;
+import java.security.Signature;
+import java.security.SignatureException;
+
+//RSA验签
+public class Verify {
+	/**
+	 * @param publicKey 用于验签的公钥对象
+	 * @param algorithm 验签的算法
+	 * @param dataInput 需要签名的报文数据
+	 * @param out      签名值
+	 * @return flag    验签结果
+	 * @throws NoSuchAlgorithmException 该异常为找不到传入的签名算法
+	 * @throws NoSuchProviderException  该异常为找不到传入的提供者
+	 * @throws InvalidKeyException   该异常为传入的key无效
+	 * @throws SignatureException    该异常为签名运算异常
+	 */
+	public static boolean verify(PublicKey publicKey,String algorithm,byte[] dataInput,byte[] out) throws NoSuchAlgorithmException, NoSuchProviderException, InvalidKeyException, SignatureException {
+
+		//实例化Signature对象；第一个参数为：算法标识；第二个参数为JCE提供者名字 。
+		Signature signature = Signature.getInstance(algorithm, "SwxaJCE");
+
+		//初始化Signature对象
+		signature.initVerify(publicKey);
+
+		//更新数据
+		signature.update(dataInput);
+
+		//得到验签的结果
+		boolean flag = signature.verify(out);
+
+		//返回验签结果
+		return flag;
+	}
+}

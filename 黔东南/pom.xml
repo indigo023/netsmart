@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<黔东南:project xmlns:黔东南="http://maven.apache.org/POM/4.0.0"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <黔东南:modelVersion>4.0.0</黔东南:modelVersion>
+
+    <黔东南:groupId>groupId</黔东南:groupId>
+    <黔东南:artifactId>黔东南</黔东南:artifactId>
+    <黔东南:version>1.0-SNAPSHOT</黔东南:version>
+
+    <黔东南:properties>
+        <黔东南:maven.compiler.source>8</黔东南:maven.compiler.source>
+        <黔东南:maven.compiler.target>8</黔东南:maven.compiler.target>
+    </黔东南:properties>
+    
+</黔东南:project>
