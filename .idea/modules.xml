@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/Demo01/Demo01.iml" filepath="$PROJECT_DIR$/Demo01/Demo01.iml" />
+      <module fileurl="file://$PROJECT_DIR$/mysql贯标/mysql贯标.iml" filepath="$PROJECT_DIR$/mysql贯标/mysql贯标.iml" />
+      <module fileurl="file://$PROJECT_DIR$/三门峡/三门峡.iml" filepath="$PROJECT_DIR$/三门峡/三门峡.iml" />
+      <module fileurl="file://$PROJECT_DIR$/义乌/义乌.iml" filepath="$PROJECT_DIR$/义乌/义乌.iml" />
+      <module fileurl="file://$PROJECT_DIR$/兰州/兰州.iml" filepath="$PROJECT_DIR$/兰州/兰州.iml" />
+      <module fileurl="file://$PROJECT_DIR$/内蒙公积金/内蒙公积金.iml" filepath="$PROJECT_DIR$/内蒙公积金/内蒙公积金.iml" />
+      <module fileurl="file://$PROJECT_DIR$/内蒙税务/内蒙税务.iml" filepath="$PROJECT_DIR$/内蒙税务/内蒙税务.iml" />
+      <module fileurl="file://$PROJECT_DIR$/华北油田/华北油田.iml" filepath="$PROJECT_DIR$/华北油田/华北油田.iml" />
+      <module fileurl="file://$PROJECT_DIR$/合肥/合肥.iml" filepath="$PROJECT_DIR$/合肥/合肥.iml" />
+      <module fileurl="file://$PROJECT_DIR$/唐山/唐山.iml" filepath="$PROJECT_DIR$/唐山/唐山.iml" />
+      <module fileurl="file://$PROJECT_DIR$/岳阳/岳阳.iml" filepath="$PROJECT_DIR$/岳阳/岳阳.iml" />
+      <module fileurl="file://$PROJECT_DIR$/广西区直/广西区直.iml" filepath="$PROJECT_DIR$/广西区直/广西区直.iml" />
+      <module fileurl="file://$PROJECT_DIR$/德州柜面/德州柜面.iml" filepath="$PROJECT_DIR$/德州柜面/德州柜面.iml" />
+      <module fileurl="file://$PROJECT_DIR$/德阳公积金/德阳公积金.iml" filepath="$PROJECT_DIR$/德阳公积金/德阳公积金.iml" />
+      <module fileurl="file://$PROJECT_DIR$/数据大屏/数据大屏.iml" filepath="$PROJECT_DIR$/数据大屏/数据大屏.iml" />
+      <module fileurl="file://$PROJECT_DIR$/日照/日照.iml" filepath="$PROJECT_DIR$/日照/日照.iml" />
+      <module fileurl="file://$PROJECT_DIR$/昆明/昆明.iml" filepath="$PROJECT_DIR$/昆明/昆明.iml" />
+      <module fileurl="file://$PROJECT_DIR$/杭州/杭州.iml" filepath="$PROJECT_DIR$/杭州/杭州.iml" />
+      <module fileurl="file://$PROJECT_DIR$/武汉/武汉.iml" filepath="$PROJECT_DIR$/武汉/武汉.iml" />
+      <module fileurl="file://$PROJECT_DIR$/汉中/汉中.iml" filepath="$PROJECT_DIR$/汉中/汉中.iml" />
+      <module fileurl="file://$PROJECT_DIR$/江苏省直/江苏省直.iml" filepath="$PROJECT_DIR$/江苏省直/江苏省直.iml" />
+      <module fileurl="file://$PROJECT_DIR$/河北沧州/河北沧州.iml" filepath="$PROJECT_DIR$/河北沧州/河北沧州.iml" />
+      <module fileurl="file://$PROJECT_DIR$/河北省直/河北省直.iml" filepath="$PROJECT_DIR$/河北省直/河北省直.iml" />
+      <module fileurl="file://$PROJECT_DIR$/海南州/海南州.iml" filepath="$PROJECT_DIR$/海南州/海南州.iml" />
+      <module fileurl="file://$PROJECT_DIR$/湖南省直/湖南省直.iml" filepath="$PROJECT_DIR$/湖南省直/湖南省直.iml" />
+      <module fileurl="file://$PROJECT_DIR$/湖南税务/湖南税务.iml" filepath="$PROJECT_DIR$/湖南税务/湖南税务.iml" />
+      <module fileurl="file://$PROJECT_DIR$/焦作/焦作.iml" filepath="$PROJECT_DIR$/焦作/焦作.iml" />
+      <module fileurl="file://$PROJECT_DIR$/红河州/红河州.iml" filepath="$PROJECT_DIR$/红河州/红河州.iml" />
+      <module fileurl="file://$PROJECT_DIR$/网智易通.iml" filepath="$PROJECT_DIR$/网智易通.iml" />
+      <module fileurl="file://$PROJECT_DIR$/衡水/衡水.iml" filepath="$PROJECT_DIR$/衡水/衡水.iml" />
+      <module fileurl="file://$PROJECT_DIR$/贯标/贯标.iml" filepath="$PROJECT_DIR$/贯标/贯标.iml" />
+      <module fileurl="file://$PROJECT_DIR$/贵阳/贵阳.iml" filepath="$PROJECT_DIR$/贵阳/贵阳.iml" />
+      <module fileurl="file://$PROJECT_DIR$/辽宁省直/辽宁省直.iml" filepath="$PROJECT_DIR$/辽宁省直/辽宁省直.iml" />
+      <module fileurl="file://$PROJECT_DIR$/遂宁/遂宁.iml" filepath="$PROJECT_DIR$/遂宁/遂宁.iml" />
+      <module fileurl="file://$PROJECT_DIR$/邢台/邢台.iml" filepath="$PROJECT_DIR$/邢台/邢台.iml" />
+      <module fileurl="file://$PROJECT_DIR$/邯郸/邯郸.iml" filepath="$PROJECT_DIR$/邯郸/邯郸.iml" />
+      <module fileurl="file://$PROJECT_DIR$/邯郸网厅/邯郸网厅.iml" filepath="$PROJECT_DIR$/邯郸网厅/邯郸网厅.iml" />
+      <module fileurl="file://$PROJECT_DIR$/郴州/郴州.iml" filepath="$PROJECT_DIR$/郴州/郴州.iml" />
+      <module fileurl="file://$PROJECT_DIR$/长沙/长沙.iml" filepath="$PROJECT_DIR$/长沙/长沙.iml" />
+      <module fileurl="file://$PROJECT_DIR$/青海省/青海省.iml" filepath="$PROJECT_DIR$/青海省/青海省.iml" />
+      <module fileurl="file://$PROJECT_DIR$/黄南州公积金/黄南州公积金.iml" filepath="$PROJECT_DIR$/黄南州公积金/黄南州公积金.iml" />
+      <module fileurl="file://$PROJECT_DIR$/黑龙江农垦/黑龙江农垦.iml" filepath="$PROJECT_DIR$/黑龙江农垦/黑龙江农垦.iml" />
+      <module fileurl="file://$PROJECT_DIR$/黔东南/黔东南.iml" filepath="$PROJECT_DIR$/黔东南/黔东南.iml" />
+    </modules>
+  </component>
+</project>
