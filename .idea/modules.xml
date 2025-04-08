@@ -2,7 +2,6 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/Demo01/Demo01.iml" filepath="$PROJECT_DIR$/Demo01/Demo01.iml" />
       <module fileurl="file://$PROJECT_DIR$/mysql贯标/mysql贯标.iml" filepath="$PROJECT_DIR$/mysql贯标/mysql贯标.iml" />
       <module fileurl="file://$PROJECT_DIR$/三门峡/三门峡.iml" filepath="$PROJECT_DIR$/三门峡/三门峡.iml" />
       <module fileurl="file://$PROJECT_DIR$/义乌/义乌.iml" filepath="$PROJECT_DIR$/义乌/义乌.iml" />
@@ -44,7 +43,6 @@
       <module fileurl="file://$PROJECT_DIR$/青海省/青海省.iml" filepath="$PROJECT_DIR$/青海省/青海省.iml" />
       <module fileurl="file://$PROJECT_DIR$/黄南州公积金/黄南州公积金.iml" filepath="$PROJECT_DIR$/黄南州公积金/黄南州公积金.iml" />
       <module fileurl="file://$PROJECT_DIR$/黑龙江农垦/黑龙江农垦.iml" filepath="$PROJECT_DIR$/黑龙江农垦/黑龙江农垦.iml" />
-      <module fileurl="file://$PROJECT_DIR$/黔东南/黔东南.iml" filepath="$PROJECT_DIR$/黔东南/黔东南.iml" />
     </modules>
   </component>
 </project>

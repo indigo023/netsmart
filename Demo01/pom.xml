@@ -13,8 +13,8 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <source>7</source>
-                    <target>7</target>
+                    <source>8</source>
+                    <target>8</target>
                 </configuration>
             </plugin>
             <plugin>
@@ -48,11 +48,14 @@
             <version>2.0.9</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/netsmart.commons-logging/netsmart.commons-logging -->
+        <!-- iText 7 核心库 -->
         <dependency>
-            <groupId>netsmart.commons-logging</groupId>
-            <artifactId>netsmart.commons-logging</artifactId>
-            <version>1.2</version>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>itext7-core</artifactId>
+            <version>7.2.5</version>
+            <type>pom</type>
         </dependency>
+
 
     </dependencies>
 

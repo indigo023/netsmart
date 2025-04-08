@@ -23,17 +23,11 @@ import systemconfig.systemConfigMgr;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
+import java.util.*;
 
-public class YwLiuhenEtl implements EtlCustomRunInterface {
-    Logger logger = Logger.getLogger(YwLiuhenEtl.class.getName());
+public class YwLiuhenEtl01 implements EtlCustomRunInterface {
+    Logger logger = Logger.getLogger(YwLiuhenEtl01.class.getName());
 
-    public static void main(String[] args) {
-        String time = BasicDateUtil.getCurrentDateTimeString();
-        System.out.println("time = " + time);
-    }
 
     public boolean addJnxx(DBExecuteTranMgr dbTranMgr, String ajCode, String jnxxNo) {
         boolean flag = true;
@@ -84,15 +78,15 @@ public class YwLiuhenEtl implements EtlCustomRunInterface {
     public int etlRun(EtlField etlField) {
         String field01 = etlField.getEtlRunDesc();
         this.logger.info("----------------------业务留痕开始运行--------------------");
-        DBExecuteTranMgr dbTran = new DBExecuteTranMgr(YwLiuhenEtl.class.getName());
-        cnfDBExecuteTranMgr cnfTranMgr = new cnfDBExecuteTranMgr(YwLiuhenEtl.class.getName(), "ywxt");
+        DBExecuteTranMgr dbTran = new DBExecuteTranMgr(YwLiuhenEtl01.class.getName());
+        cnfDBExecuteTranMgr cnfTranMgr = new cnfDBExecuteTranMgr(YwLiuhenEtl01.class.getName(), "ywxt");
         int i = cnfTranMgr.ExecuteUpdateSQL("UPDATE ARC_DZDA_XCBW_S05 SET TBBS='0' WHERE TBBS='-2' AND TSSJ < SYSDATE - INTERVAL '30' MINUTE");
         logger.info("更新未生成档案超过30分钟数据量 = " + i);
         String sql = "SELECT * FROM ARC_DZDA_XCBW_S05 WHERE TBBS='0' ORDER BY TBBS";
         if (BasicStringUtil.isNotNullString(field01))
             sql = "SELECT * FROM ARC_DZDA_XCBW_S05 WHERE TBBS='0' AND YWLSH='" + field01 + "' ORDER BY WJDM";
         this.logger.info("sql----  " + sql);
-        BasicLoadDbDynamicFileUtil dbLoadFile = new BasicLoadDbDynamicFileUtil(cnfTranMgr, YwLiuhenEtl.class.getName());
+        BasicLoadDbDynamicFileUtil dbLoadFile = new BasicLoadDbDynamicFileUtil(cnfTranMgr, YwLiuhenEtl01.class.getName());
         if (dbLoadFile.loadDbData(sql, 500)) {
             boolean flag = false;
             String wjdm = "";
@@ -118,7 +112,7 @@ public class YwLiuhenEtl implements EtlCustomRunInterface {
                     if (BasicStringUtil.isNotNullString(ajType)) {
                         ajCode = dbTran.getFirstSQLFieldValue("SELECT AJ_CODE FROM LOAN_MAIN_AJXX WHERE AJ_TYPE='" + ajType + "' AND FIELD01='" + ywlsh + "'");
                         if (BasicStringUtil.isNotNullString(ajCode)) {
-                            dataMap = getDataFromXml(bwxx);
+                            dataMap = getDataFromXml(bwxx, wjdm);
                             this.logger.info("dataMap:" + dataMap);
                             filePath = BasicFileUtil.getMakeFilePath(getRootPath(), "temp", String.valueOf(BasicStringUtil.getRandomTimeString(4)) + ".pdf");
                             this.logger.info("wjdm:" + wjdm);
@@ -178,8 +172,173 @@ public class YwLiuhenEtl implements EtlCustomRunInterface {
         return 1;
     }
 
-    public Map getDataFromXml(String xmlString) {
-        HashMap<Object, Object> zipDataMap = new HashMap<>();
+    public static void main(String[] args) {
+        YwLiuhenEtl01 etl = new YwLiuhenEtl01();
+        String a = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><root><ywlxdm>980301</ywlxdm><ywlsh>2505736</ywlsh><bwlx>BW_002</bwlx><czy>王慧堂</czy><cxr>兰卡才让</cxr><sj>2025-03-26 17:07:42.0</sj><bs_data><bs_01>同仁县民政局婚姻登记处</bs_01><bs_02>1</bs_02><bs_03>632321198809150016</bs_03><bs_04>0323380561</bs_04><bs_05>156</bs_05><bs_06>IA</bs_06><bs_07></bs_07><bs_08>兰卡才让</bs_08><bs_09>夏吾娘毛</bs_09><bs_10>1</bs_10><bs_11>J632321-2016-000188</bs_11><bs_12>0323380545</bs_12><bs_13>63232119870320002X</bs_13><bs_14>1</bs_14><bs_15>156</bs_15><bs_16>2016-11-01</bs_16><bs_17>1</bs_17></bs_data><bs_data><bs_01>同仁市民政局婚姻登记处</bs_01><bs_02>1</bs_02><bs_03>632321198809150016</bs_03><bs_04>0115029790</bs_04><bs_05>2016-11-01</bs_05><bs_06>156</bs_06><bs_07>IB</bs_07><bs_08></bs_08><bs_09>兰卡才让</bs_09><bs_10>夏吾娘毛</bs_10><bs_11>1</bs_11><bs_12>L632321-2022-000089</bs_12><bs_13>0115029789</bs_13><bs_14>63232119870320002X</bs_14><bs_15>1</bs_15><bs_16>156</bs_16><bs_17>同仁县民政局婚姻登记处</bs_17><bs_18>1668650488000</bs_18><bs_19>1</bs_19><bs_20>J632321-2016-000188</bs_20></bs_data></root>";
+        final Map bw_002 = etl.getDataFromXml(a, "BW_002");
+        bw_002.forEach(
+                (key, value) -> {
+                    System.out.println(key + ":" + value);
+                }
+        );
+    }
+
+    public Map<String, Object> getDataFromXml(String xmlString, String wjdm) {
+        Map<String, Object> zipDataMap = new TreeMap<>();
+        try {
+            Document document = DocumentHelper.parseText(xmlString);
+            Element root = document.getRootElement();
+            // 处理根节点基础字段
+            for (Iterator<Element> it = root.elementIterator(); it.hasNext(); ) {
+                Element element = it.next();
+                if (!"bs_data".equals(element.getName())) {
+                    zipDataMap.put(element.getName().toUpperCase(), element.getTextTrim());
+                }
+            }
+            // 获取所有bs_data节点
+            List<Element> bsDataList = root.elements("bs_data");
+            if (bsDataList.isEmpty()) return zipDataMap;
+            // 根据wjdm选择处理策略
+            Element targetBsData = "BW_002".equals(wjdm)
+                    ? bsDataList.get(bsDataList.size() - 1)  // 取最后一个
+                    : bsDataList.get(0);                      // 取第一个
+            // 处理选中的bs_data节点
+            if ("BW_002".equals(wjdm)) {
+                // BW_002特殊逻辑：判断婚姻状态并映射字段
+                boolean isDivorce = targetBsData.element("bs_07") != null
+                        && "IB".equals(targetBsData.elementTextTrim("bs_07"));
+                Map<String, String> fieldMapping = new HashMap<>();
+                fieldMapping.put("bs_01", "bs_01");
+                fieldMapping.put("bs_02", "bs_02");
+                fieldMapping.put("bs_03", "bs_03");
+                fieldMapping.put("bs_04", "bs_04");
+                fieldMapping.put("bs_05", "bs_06");
+                fieldMapping.put("bs_06", "bs_07");
+                fieldMapping.put("bs_07", "bs_08");
+                fieldMapping.put("bs_08", "bs_09");
+                fieldMapping.put("bs_09", "bs_10");
+                fieldMapping.put("bs_10", "bs_11");
+                fieldMapping.put("bs_11", "bs_12");
+                fieldMapping.put("bs_12", "bs_13");
+                fieldMapping.put("bs_13", "bs_14");
+                fieldMapping.put("bs_14", "bs_15");
+                fieldMapping.put("bs_15", "bs_16");
+                fieldMapping.put("bs_16", "bs_05");
+                fieldMapping.put("bs_17", "bs_19");
+                fieldMapping.put("bs_18", "bs_17");
+                fieldMapping.put("bs_19", "bs_18");
+                fieldMapping.put("bs_20", "bs_20");
+
+
+                if (isDivorce) {
+                    // 离婚状态使用字段映射
+                    for (Map.Entry<String, String> entry : fieldMapping.entrySet()) {
+                        Element sourceElement = targetBsData.element(entry.getValue());
+                        if (sourceElement != null) {
+                            zipDataMap.put(entry.getKey().toUpperCase(), sourceElement.getTextTrim());
+                        }
+                    }
+                } else {
+                    // 结婚状态直接使用字段
+                    for (Iterator<Element> it = targetBsData.elementIterator(); it.hasNext(); ) {
+                        Element field = it.next();
+                        zipDataMap.put(field.getName().toUpperCase(), field.getTextTrim());
+                    }
+                }
+
+            } else {
+                // 非BW_002逻辑：直接存储所有字段
+                for (Iterator<Element> it = targetBsData.elementIterator(); it.hasNext(); ) {
+                    Element field = it.next();
+                    zipDataMap.put(field.getName().toUpperCase(), field.getTextTrim());
+                }
+            }
+
+        } catch (DocumentException e) {
+            e.printStackTrace();
+        }
+
+        return zipDataMap;
+    }
+
+
+/*
+    public Map<String, Object> getDataFromXml(String xmlString, String wjdm) {
+        Map<String, Object> zipDataMap = new TreeMap<>();
+        Map<String, String> firstBsDataMapping = new HashMap<String, String>() {{
+            put("bs_01", "bs_01");
+            put("bs_02", "bs_02");
+            put("bs_03", "bs_03");
+            put("bs_04", "bs_04");
+            put("bs_05", "bs_06");
+            put("bs_06", "bs_07");
+            put("bs_07", "bs_08");
+            put("bs_08", "bs_09");
+            put("bs_09", "bs_10");
+            put("bs_10", "bs_11");
+            put("bs_11", "bs_12");
+            put("bs_12", "bs_13");
+            put("bs_13", "bs_14");
+            put("bs_14", "bs_15");
+            put("bs_15", "bs_16");
+            put("bs_16", "bs_05");
+            put("bs_17", "bs_19");
+            put("bs_18", "bs_17");
+            put("bs_19", "bs_18");
+            put("bs_20", "bs_20");
+        }};
+
+        try {
+            Document document = DocumentHelper.parseText(xmlString);
+            Element root = document.getRootElement();
+
+            // 处理非bs_data的根元素
+            List<Element> bsDataList = new ArrayList<>();
+            for (Iterator<Element> it = root.elementIterator(); it.hasNext(); ) {
+                Element element = it.next();
+                if ("bs_data".equals(element.getName())) {
+                    bsDataList.add(element);
+                } else {
+                    zipDataMap.put(element.getName().toUpperCase(), element.getTextTrim());
+                }
+            }
+
+            // 处理最后一个bs_data
+            if (!bsDataList.isEmpty()) {
+                Element lastBsData = bsDataList.get(bsDataList.size() - 1);
+
+                // 判断婚姻状态
+                boolean isDivorce = lastBsData.element("bs_07") != null &&
+                        "IB".equals(lastBsData.elementTextTrim("bs_07"));
+
+                if (isDivorce) {
+                    // 离婚状态使用字段映射
+                    for (Map.Entry<String, String> entry : firstBsDataMapping.entrySet()) {
+                        Element sourceElement = lastBsData.element(entry.getValue());
+                        if (sourceElement != null) {
+                            zipDataMap.put(entry.getKey().toUpperCase(), sourceElement.getTextTrim());
+                        }
+                    }
+                } else {
+                    // 结婚状态直接使用字段
+                    for (Iterator<Element> it = lastBsData.elementIterator(); it.hasNext(); ) {
+                        Element field = it.next();
+                        zipDataMap.put(field.getName().toUpperCase(), field.getTextTrim());
+                    }
+                }
+            }
+
+        } catch (DocumentException e) {
+            e.printStackTrace();
+        }
+
+        return zipDataMap;
+    }
+*/
+
+
+/*    public Map getDataFromXml(String xmlString, String wjdm) {
+        Map<String, Object> zipDataMap = new TreeMap<>();
         Document document = null;
         try {
             document = DocumentHelper.parseText(xmlString);
@@ -193,6 +352,7 @@ public class YwLiuhenEtl implements EtlCustomRunInterface {
             Element dataElement = null;
             while (it.hasNext()) {
                 resultElement = it.next();
+
                 if ("bs_data".equals(resultElement.getName())) {
                     data = resultElement.elementIterator();
                     while (data.hasNext()) {
@@ -201,11 +361,13 @@ public class YwLiuhenEtl implements EtlCustomRunInterface {
                     }
                     break;
                 }
+
                 zipDataMap.put(resultElement.getName().toUpperCase(), resultElement.getStringValue());
+
             }
         }
         return zipDataMap;
-    }
+    }*/
 
     public docClient getDocClient() {
         docClient client = new docClient();
@@ -215,7 +377,7 @@ public class YwLiuhenEtl implements EtlCustomRunInterface {
     }
 
     public String getRootPath() {
-        String classpath = YwLiuhenEtl.class.getClassLoader().getResource("/").getPath();
+        String classpath = YwLiuhenEtl01.class.getClassLoader().getResource("/").getPath();
         return BasicFileUtil.getFileParent(BasicFileUtil.getFileParent(classpath));
     }
 

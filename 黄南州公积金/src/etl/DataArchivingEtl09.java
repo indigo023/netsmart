@@ -3,8 +3,7 @@ package etl;
 import basic.BasicFileUtil;
 import basic.BasicParamString;
 import basic.BasicStringUtil;
-import database.BasicLoadDbDynamicFileUtil;
-import database.DBExecuteTranInterface;
+import database.BasicLoadDbFileUtil;
 import database.DBExecuteTranMgr;
 import database.cnfConnection.cnfDBExecuteTranMgr;
 import docftp.docCtaisMgr.docJnxxPathOperator;
@@ -41,32 +40,38 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
             businessCodeData = businessCodeData.replaceAll(",", "','");
             businessCodeData = "'" + businessCodeData + "'";
         }
-        if (synDzdaAjxxData(fileid, businessCodeData))
-            this.logger.info("flag为0 的档案数据，处理完成！");
-        if (syncDzdaFileData(fileid, businessCodeData)) {
-            this.logger.info("文件状态为 20修改、30补扫的档案数据，处理完成！");
+        if (synDzdaAjxxData(fileid, businessCodeData, etlField))
+            logger.info("flag为0 的档案数据，处理完成！");
+        if (syncDzdaFileData(fileid, businessCodeData, etlField)) {
+            logger.info("文件状态为 20修改、30补扫的档案数据，处理完成！");
             return 1;
         }
         return 0;
     }
 
-    public boolean syncDzdaFileData(String query, String businessCodeData) {
-        this.logger.info("进入syncDzdaFileData方法,进行数据迁移！");
+    public boolean syncDzdaFileData(String query, String businessCodeData, EtlField etlField) {
+        logger.info("进入syncDzdaFileData方法,进行数据迁移！");
         Map<String, String> ywdataMap = null;
         boolean syncInfoTbFlag = false;
         DBExecuteTranMgr tranMgr = new DBExecuteTranMgr();
         cnfDBExecuteTranMgr cnfDBTranMgr = new cnfDBExecuteTranMgr("ywxt");
-        BasicLoadDbDynamicFileUtil dbFileUtil = new BasicLoadDbDynamicFileUtil((DBExecuteTranInterface) cnfDBTranMgr, DataArchivingEtl09.class.getName());
-        String selectAllSql = "SELECT  FILEID, USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25 ,FIELD25 AS BAR_CODE FROM  ARC_DZDA_INFO_S05 WHERE  FLAG in ('20','21') order by FILEID,FIELD01, BUSINESS_CODE";
+        BasicLoadDbFileUtil dbFileUtil = new BasicLoadDbFileUtil(cnfDBTranMgr, DataArchivingEtl09.class.getName());
+        String selectAllSql = "SELECT  FILEID, USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25 ,FIELD25 AS BAR_CODE FROM  ARC_DZDA_INFO_S05 WHERE  FLAG in ('20','21') order by aj_date desc,FILEID,FIELD01, BUSINESS_CODE";
         if (BasicStringUtil.isNotNullString(query))
-            selectAllSql = "SELECT  FILEID, USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25,FIELD25 AS BAR_CODE   FROM ARC_DZDA_INFO_S05 WHERE  FLAG in ('20','21')   and FILEID = '" + query + "'   order by FILEID,FIELD01, BUSINESS_CODE";
+            selectAllSql = "SELECT  FILEID, USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25,FIELD25 AS BAR_CODE   FROM ARC_DZDA_INFO_S05 WHERE  FLAG in ('20','21')   and FILEID = '" + query + "'   order by aj_date desc,FILEID,FIELD01, BUSINESS_CODE";
         if (BasicStringUtil.isNotNullString(businessCodeData))
-            selectAllSql = "SELECT  FILEID, USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25,FIELD25 AS BAR_CODE   FROM ARC_DZDA_INFO_S05 WHERE  FLAG in ('20','21')  and BUSINESS_CODE in (" + businessCodeData + ")  order by FILEID,FIELD01, BUSINESS_CODE";
-        this.logger.info("查询语句-----" + selectAllSql);
-        if (dbFileUtil.loadDbData(selectAllSql, 10000)) {
+            selectAllSql = "SELECT  FILEID, USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25,FIELD25 AS BAR_CODE   FROM ARC_DZDA_INFO_S05 WHERE  FLAG in ('20','21')  and BUSINESS_CODE in (" + businessCodeData + ")  order by aj_date desc,FILEID,FIELD01, BUSINESS_CODE";
+        logger.info("查询语句-----" + selectAllSql);
+        if (dbFileUtil.loadDbData(selectAllSql)) {
             while (dbFileUtil.hasNext()) {
+                if (etlField != null) {
+                    if (etlField.IsStopRunFlag()) {
+                        logger.info("档案同步ETL...手动停止!");
+                        break;
+                    }
+                }
                 syncInfoTbFlag = false;
-                this.logger.info("开始迁移。。。。。。。。。。");
+                logger.info("开始迁移。。。。。。。。。。");
                 ywdataMap = dbFileUtil.next();
                 if (syncAjxxData(tranMgr, cnfDBTranMgr, ywdataMap)) {
                     if (syncJnxxData(tranMgr, cnfDBTranMgr, ywdataMap)) {
@@ -74,44 +79,54 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
                             String updateSql = "update ARC_DZDA_INFO_S05 set FLAG = '11' where fileid = '" + ywdataMap.get("FILEID") + "'";
                             if (cnfDBTranMgr.ExecuteUpdateOnlyoneSQL(updateSql)) {
                                 syncInfoTbFlag = true;
-                                this.logger.info("该笔档案所有文件上传成功，并回写状态成功！");
+                                logger.info("该笔档案所有文件上传成功，并回写状态成功！");
                                 continue;
                             }
-                            this.logger.error("文件上传完后，回写状态失败了！sql:" + updateSql);
+                            logger.error("文件上传完后，回写状态失败了！sql:" + updateSql);
                             continue;
                         }
-                        this.logger.info("归档新增文件上传失败！");
+                        logger.info("归档新增文件上传失败！");
+                        String updateSql = "update ARC_DZDA_INFO_S05 set FLAG = '-2' where fileid = '" + ywdataMap.get("FILEID") + "'";
+                        cnfDBTranMgr.ExecuteUpdateOnlyoneSQL(updateSql);
                         continue;
                     }
-                    this.logger.error("目录信息同步失败了！ywdataMap：" + ywdataMap);
+                    logger.error("目录信息同步失败了！ywdataMap：" + ywdataMap);
+                    String updateSql = "update ARC_DZDA_INFO_S05 set FLAG = '-1' where fileid = '" + ywdataMap.get("FILEID") + "'";
+                    cnfDBTranMgr.ExecuteUpdateOnlyoneSQL(updateSql);
                     continue;
                 }
-                this.logger.error("档案创建失败了！ywdataMap：" + ywdataMap);
+                logger.error("档案创建失败了！ywdataMap：" + ywdataMap);
             }
         } else {
             syncInfoTbFlag = true;
-            this.logger.info("未扫描到需要归档的数据，可能已全部同步完成！");
+            logger.info("未扫描到需要归档的数据，可能已全部同步完成！");
         }
         return syncInfoTbFlag;
     }
 
-    public boolean synDzdaAjxxData(String query, String businessCodeData) {
-        this.logger.info("进入synDzdaAjxxData方法,进行数据迁移！");
+    public boolean synDzdaAjxxData(String query, String businessCodeData, EtlField etlField) {
+        logger.info("进入synDzdaAjxxData方法,进行数据迁移！");
         Map<String, String> ywdataMap = null;
         boolean syncInfoTbFlag = false;
         DBExecuteTranMgr tranMgr = new DBExecuteTranMgr();
         cnfDBExecuteTranMgr cnfDBTranMgr = new cnfDBExecuteTranMgr("ywxt");
-        BasicLoadDbDynamicFileUtil dbFileUtil = new BasicLoadDbDynamicFileUtil((DBExecuteTranInterface) cnfDBTranMgr, DataArchivingEtl09.class.getName());
-        String selectAllSql = "SELECT  FILEID , USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25 ,FIELD25 AS BAR_CODE FROM  ARC_DZDA_INFO_S05 WHERE  FLAG =01 order by FILEID,FIELD01, BUSINESS_CODE";
+        BasicLoadDbFileUtil dbFileUtil = new BasicLoadDbFileUtil(cnfDBTranMgr, DataArchivingEtl09.class.getName());
+        String selectAllSql = "SELECT  FILEID , USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25 ,FIELD25 AS BAR_CODE FROM  ARC_DZDA_INFO_S05 WHERE FLAG =01 order by aj_date desc,FILEID,FIELD01,BUSINESS_CODE";
         if (BasicStringUtil.isNotNullString(query))
-            selectAllSql = "SELECT  FILEID , USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25,FIELD25 AS BAR_CODE   FROM ARC_DZDA_INFO_S05 WHERE  FLAG =01  and FILEID = '" + query + "'  order by FILEID, BUSINESS_CODE";
+            selectAllSql = "SELECT  FILEID , USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25,FIELD25 AS BAR_CODE   FROM ARC_DZDA_INFO_S05 WHERE  FLAG =01  and FILEID = '" + query + "'  order by aj_date desc,FILEID, BUSINESS_CODE";
         if (BasicStringUtil.isNotNullString(businessCodeData))
-            selectAllSql = "SELECT  FILEID, USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25,FIELD25 AS BAR_CODE   FROM ARC_DZDA_INFO_S05 WHERE  FLAG =01  and BUSINESS_CODE in (" + businessCodeData + ")  order by FILEID, BUSINESS_CODE";
+            selectAllSql = "SELECT  FILEID, USERID AJ_SCANMAN,USERID user_code_code, FIELD01, BUSINESS_CODE, AJ_BRANCH, AJ_NAME, AJ_SCANBRANCH, AJ_DATE, YWGDZT, YWXGSJ, FLAG, DAXGSJ, FIELD02, FIELD03, FIELD04, FIELD05, FIELD06, FIELD07, FIELD08, FIELD09, FIELD10, FIELD11, FIELD12, FIELD13, FIELD14, FIELD15, FIELD25,FIELD25 AS BAR_CODE   FROM ARC_DZDA_INFO_S05 WHERE  FLAG =01  and BUSINESS_CODE in (" + businessCodeData + ")  order by aj_date desc,FILEID, BUSINESS_CODE";
         System.out.println("本次需要迁移的数据查询语句为----" + selectAllSql);
-        if (dbFileUtil.loadDbData(selectAllSql, 10000)) {
+        if (dbFileUtil.loadDbData(selectAllSql)) {
             while (dbFileUtil.hasNext()) {
+                if (etlField != null) {
+                    if (etlField.IsStopRunFlag()) {
+                        logger.info("档案同步ETL...手动停止!");
+                        break;
+                    }
+                }
                 syncInfoTbFlag = false;
-                this.logger.info("开始迁移。。。。。。。。。。");
+                logger.info("开始迁移。。。。。。。。。。");
                 ywdataMap = dbFileUtil.next();
                 System.out.println("业务查出的数据为-----" + ywdataMap);
                 if (syncAjxxData(tranMgr, cnfDBTranMgr, ywdataMap)) {
@@ -127,11 +142,11 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
                             String updateSql = "update ARC_DZDA_INFO_S05 set FLAG = '12' where fileid = '" + ywdataMap.get("FILEID") + "'";
                             if (cnfDBTranMgr.ExecuteUpdateOnlyoneSQL(updateSql)) {
                                 syncInfoTbFlag = true;
-                                this.logger.info("该笔档案元数据补充成功，并回写状态成功！");
+                                logger.info("该笔档案元数据补充成功，并回写状态成功！");
                                 continue;
                             }
                         } else {
-                            this.logger.error("元数据补充失败了！sql:" + sql);
+                            logger.error("元数据补充失败了！sql:" + sql);
                             continue;
                         }
 
@@ -141,24 +156,28 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
                                 String updateSql = "update ARC_DZDA_INFO_S05 set FLAG = '11' where fileid = '" + ywdataMap.get("FILEID") + "'";
                                 if (cnfDBTranMgr.ExecuteUpdateOnlyoneSQL(updateSql)) {
                                     syncInfoTbFlag = true;
-                                    this.logger.info("该笔档案所有文件上传成功，并回写状态成功！");
+                                    logger.info("该笔档案所有文件上传成功，并回写状态成功！");
                                     continue;
                                 }
-                                this.logger.error("文件上传完后，回写状态失败了！sql:" + updateSql);
+                                logger.error("文件上传完后，回写状态失败了！sql:" + updateSql);
                                 continue;
                             }
-                            this.logger.info("归档新增文件上传失败！");
+                            logger.info("归档新增文件上传失败！");
+                            String updateSql = "update ARC_DZDA_INFO_S05 set FLAG = '-2' where fileid = '" + ywdataMap.get("FILEID") + "'";
+                            cnfDBTranMgr.ExecuteUpdateOnlyoneSQL(updateSql);
                             continue;
                         }
-                        this.logger.error("目录信息同步失败了！ywdataMap：" + ywdataMap);
+                        logger.error("目录信息同步失败了！ywdataMap：" + ywdataMap);
+                        String updateSql = "update ARC_DZDA_INFO_S05 set FLAG = '-1' where fileid = '" + ywdataMap.get("FILEID") + "'";
+                        cnfDBTranMgr.ExecuteUpdateOnlyoneSQL(updateSql);
                         continue;
                     }
                 }
-                this.logger.error("档案创建失败了！ywdataMap：" + ywdataMap);
+                logger.error("档案创建失败了！ywdataMap：" + ywdataMap);
             }
         } else {
             syncInfoTbFlag = true;
-            this.logger.info("未扫描到需要归档的数据，可能已全部同步完成！");
+            logger.info("未扫描到需要归档的数据，可能已全部同步完成！");
         }
         return syncInfoTbFlag;
     }
@@ -168,29 +187,29 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
         boolean dataFlag = false;
         String businessCode = ywdataMap.get("BUSINESS_CODE");
         if (BasicStringUtil.isNotNullString(businessCode)) {
-            String getAjTypeSql = "SELECT CODE FROM BASIC_DOC_INFO WHERE ID=(SELECT DOC_ID FROM BASIC_DOC_BUSINESS WHERE BUSINESS_CODE='" + (String) ywdataMap.get("BUSINESS_CODE") + "')";
+            String getAjTypeSql = "SELECT CODE FROM BASIC_DOC_INFO WHERE ID=(SELECT DOC_ID FROM BASIC_DOC_BUSINESS WHERE BUSINESS_CODE='" + ywdataMap.get("BUSINESS_CODE") + "')";
             String ajType = dbTran.getFirstSQLFieldValue(getAjTypeSql);
             if (BasicStringUtil.isNullString(ajType))
                 ajType = "开始同步业务类型代码------------------------------------------------------------------------------";
             if (BasicStringUtil.isNotNullString(ajType)) {
-                String ajCode = dbTran.getFirstSQLFieldValue("SELECT AJ_CODE FROM LOAN_MAIN_AJXX  WHERE FIELD01='" + (String) ywdataMap.get("FIELD01") + "'  AND AJ_TYPE = '" + ajType + "' ");
+                String ajCode = dbTran.getFirstSQLFieldValue("SELECT AJ_CODE FROM LOAN_MAIN_AJXX  WHERE FIELD01='" + ywdataMap.get("FIELD01") + "'  AND AJ_TYPE = '" + ajType + "' ");
                 if (BasicStringUtil.isNullString(ajCode)) {
                     if (BasicStringUtil.isNotNullString(ywdataMap.get("AJ_SCANBRANCH"), ywdataMap.get("AJ_SCANMAN"), ywdataMap.get("AJ_NAME"), ywdataMap.get("AJ_DATE"), ywdataMap.get("AJ_BRANCH")) && BasicStringUtil.isNotNullString(ywdataMap.get("AJ_BRANCH"))) {
                         docAjxxJnxxCreateUtil createUtil = new docAjxxJnxxCreateUtil(null);
                         ywdataMap.put("GD_FLAG", "1");
                         ywdataMap.put("AJ_YEAR", BasicStringUtil.subString(ywdataMap.get("AJ_DATE"), 0, 4));
                         if (createUtil.createDocument(businessCode, ywdataMap, null)) {
-                            this.logger.info("流水号FIELD01：" + (String) ywdataMap.get("FIELD01") + "*******创建成功!");
+                            logger.info("流水号FIELD01：" + ywdataMap.get("FIELD01") + "*******创建成功!");
                             ywdataMap.put("AJ_CODE", createUtil.getAjCode());
                             dataFlag = true;
                             ywdataMap.put("exist", "0");
                         } else {
-                            resultMessage = "错误：流水号FIELD01：" + (String) ywdataMap.get("FIELD01") + "---创建案卷失败!" + createUtil.getMessage();
-                            this.logger.error(resultMessage);
+                            resultMessage = "错误：流水号FIELD01：" + ywdataMap.get("FIELD01") + "---创建案卷失败!" + createUtil.getMessage();
+                            logger.error(resultMessage);
                         }
                     } else {
                         resultMessage = "创建人、创建机构、业务机构、业务日期、案卷题名、条码 其中有参数出现空值：" + ywdataMap;
-                        this.logger.error(resultMessage);
+                        logger.error(resultMessage);
                     }
                 } else {
                     ywdataMap.put("AJ_CODE", ajCode);
@@ -200,11 +219,11 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
                 ywdataMap.put("AJ_TYPE", ajType);
             } else {
                 resultMessage = "业务类型代码同步失败了，中断同步操作！ywdataMap:" + ywdataMap;
-                this.logger.error(resultMessage);
+                logger.error(resultMessage);
             }
         } else {
             resultMessage = "中间表中当前数据业务类型代码为空，ywdataMap：" + ywdataMap;
-            this.logger.error(resultMessage);
+            logger.error(resultMessage);
         }
         if (!dataFlag)
             backupAjxxOpLog(dbTran, cnfDBTranMgr, ywdataMap.get("FILEID"), null, resultMessage);
@@ -213,7 +232,7 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
 
     public boolean syncJnxxData(DBExecuteTranMgr dbTran, cnfDBExecuteTranMgr cnfTran, Map ywdataMap) {
         boolean flag = false;
-        this.logger.info("将ARC_DZDA_INFO_FILES_S05表中存在,而LOAN_MAIN_JNXXNAME表中不存在的目录标题，增加到LOAN_MAIN_JNXX表中");
+        logger.info("将ARC_DZDA_INFO_FILES_S05表中存在,而LOAN_MAIN_JNXXNAME表中不存在的目录标题，增加到LOAN_MAIN_JNXX表中");
         String msg = "";
         String jnxxNo = "";
         String insertJnxxSql = "";
@@ -244,15 +263,15 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
                     insertSql = "INSERT INTO LOAN_MAIN_JNXX (AJ_CODE,AJ_TYPE,AJ_YEAR,AJ_BRANCH,JNXX_DATE,ITEM_ORDER,JNXX_TITLE,JNXX_NO) VALUES ('{:AJ_CODE}','{:AJ_TYPE}','{:AJ_YEAR}','{:AJ_BRANCH}','{:JNXX_DATE}','{:ITEM_ORDER}','{:JNXX_TITLE}','{:JNXX_NO}' ) ";
                     insertSql = BasicParamString.getParseString(insertSql, jnxxMap, ajxxContentMap);
                     if (dbTran.ExecuteUpdateOnlyoneSQL(insertSql)) {
-                        this.logger.info("插入目录数据成功");
+                        logger.info("插入目录数据成功");
                         flag = true;
                     } else {
-                        this.logger.info("插入目录数据失败！sql:" + insertSql);
+                        logger.info("插入目录数据失败！sql:" + insertSql);
                         flag = false;
                     }
                 } else {
                     flag = true;
-                    this.logger.info("该目录已存在：jnxxTitle：" + jnxxTitle + ";ajCode:" + ywdataMap.get("AJ_CODE"));
+                    logger.info("该目录已存在：jnxxTitle：" + jnxxTitle + ";ajCode:" + ywdataMap.get("AJ_CODE"));
                 }
             }
         }
@@ -266,14 +285,14 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
         Map filesTbMap = cnfTranMgr.ExecuteSelectAllSQL(parseString);
         Map<Object, Object> fileTbMap = new HashMap<Object, Object>();
         if (filesTbMap.size() > 1) {
-            this.logger.info("files表数据-进入-循环阶段");
+            logger.info("files表数据-进入-循环阶段");
             for (int i = 1; i < filesTbMap.size(); i++) {
                 fileTbMap = (Map<Object, Object>) filesTbMap.get(String.valueOf(i));
                 if (getFileAppend(tranMgr, cnfTranMgr, ywdataMap, fileTbMap)) {
-                    this.logger.info("操作成功一个文件！");
+                    logger.info("操作成功一个文件！");
                 } else {
                     syncFileTbFlag = false;
-                    this.logger.error("文件上传失败了！fileTbMap：" + fileTbMap);
+                    logger.error("文件上传失败了！fileTbMap：" + fileTbMap);
                 }
             }
         } else {
@@ -292,14 +311,14 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
         Map<Object, Object> fileTbMap = new HashMap<Object, Object>();
         String dzdaFilePath = null;
         if (filesTbMap.size() > 1) {
-            this.logger.info("files表数据-进入-循环阶段");
+            logger.info("files表数据-进入-循环阶段");
             for (int i = 1; i < filesTbMap.size(); i++) {
                 fileTbMap = (Map<Object, Object>) filesTbMap.get(String.valueOf(i));
                 if (getFileAppend(tranMgr, cnfTranMgr, ywdataMap, fileTbMap)) {
-                    this.logger.info("操作成功一个文件！");
+                    logger.info("操作成功一个文件！");
                 } else {
                     syncFileTbFlag = false;
-                    this.logger.error("文件上传失败了！fileTbMap：" + fileTbMap);
+                    logger.error("文件上传失败了！fileTbMap：" + fileTbMap);
                 }
             }
         } else {
@@ -316,7 +335,7 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
         boolean appendFlag = false;
         String getJnxxNo = "SELECT JNXX_NO FROM LOAN_MAIN_JNXX WHERE AJ_CODE='" + ajCode + "'  AND JNXX_TITLE='" + (String) fileTbMap.get("JNXX_TITLE") + "'";
         jnxxNo = tranMgr.getFirstSQLFieldValue(getJnxxNo);
-        this.logger.info("ajCode:" + ajCode + ", " + "jnxxNo:" + jnxxNo);
+        logger.info("ajCode:" + ajCode + ", " + "jnxxNo:" + jnxxNo);
         if (BasicStringUtil.isNotNullString(ajCode, jnxxNo)) {
             if (appendDzdaFile(tranMgr, cnfTran, fileTbMap, ajCode, jnxxNo, (String) fileTbMap.get("FILE_FLAG"))) {
                 String dzdaFileName = tranMgr.getFirstSQLFieldValue("select file_name from loan_main_file where aj_code = '" + ajCode + "' and jnxx_no = " + jnxxNo + " order by page_no desc ");
@@ -330,13 +349,13 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
                 if (cnfTran.ExecuteUpdateOnlyoneSQL(updateSql)) {
                     appendFlag = true;
                 } else {
-                    this.logger.error("文件上传后，更新文件状态失败了！sql:" + updateSql);
+                    logger.error("文件上传后，更新文件状态失败了！sql:" + updateSql);
                 }
             } else {
-                this.logger.error("文件上传失败了！");
+                logger.error("文件上传失败了！");
             }
         } else {
-            this.logger.info("档案目录不存在，无法进行后续操作！getJnxxNo：" + getJnxxNo);
+            logger.info("档案目录不存在，无法进行后续操作！getJnxxNo：" + getJnxxNo);
         }
         return appendFlag;
     }
@@ -357,33 +376,33 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
             int port = Integer.parseInt(docServerConfig.getConfigString("svrPort"));
             boolean connectServer = client.connectServer(ip, port, "libo", "888888");
             if (connectServer) {
-                this.logger.info("连接文档服务器成功！");
-                this.logger.info("localPathName:" + realPath);
+                logger.info("连接文档服务器成功！");
+                logger.info("localPathName:" + realPath);
                 if (localFile.exists() && localFile.length() > 0L) {
                     if (client.openDocument(ajCode, jnxxNo, 1)) {
                         if (client.appendFile(filePathname)) {
                             appendFlag = true;
-                            this.logger.info("文件上传成功！");
+                            logger.info("文件上传成功！");
                         } else {
                             message = "文件上传失败了！message:" + client.getMessage();
-                            this.logger.error(message);
+                            logger.error(message);
                             backupAjxxOpLog(tranMgr, cnfDBExTranMgr, (String) fileTbMap.get("FILEID"), "docClient日志：" + client.getMessage(), message);
                         }
                     } else {
                         message = "打开案卷失败！" + client.getMessage();
-                        this.logger.error(message);
+                        logger.error(message);
                         backupAjxxOpLog(tranMgr, cnfDBExTranMgr, (String) fileTbMap.get("FILEID"), "docClient日志：" + client.getMessage(), message);
                     }
                     client.closeDocument();
                 } else {
                     message = "本地文件不存在，或文件为0字节！！！";
-                    this.logger.error(message);
+                    logger.error(message);
                     backupAjxxOpLog(tranMgr, cnfDBExTranMgr, (String) fileTbMap.get("FILEID"), "目录标题：" + fileTbMap.get("JNXX_TITLE") + ",文件路径：" + fileTbMap.get("FILE_PATH"), message);
                 }
                 client.disConnectServer();
             } else {
                 message = "文档服务器连接失败！";
-                this.logger.error(message);
+                logger.error(message);
                 backupAjxxOpLog(tranMgr, cnfDBExTranMgr, (String) fileTbMap.get("FILEID"), "docClient日志：" + client.getMessage(), message);
             }
         }
@@ -400,7 +419,7 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
         String parseString = BasicParamString.getParseString(updateFilesTb, fileTbMap);
         int updateFilesTbStu = cnfDBExTranMgr.ExecuteUpdateSQL(parseString);
         if (updateFilesTbStu >= 1) {
-            this.logger.info("更新ARC_DZDA_INFO_FILES_S05状态成功，SQL=" + parseString);
+            logger.info("更新ARC_DZDA_INFO_FILES_S05状态成功，SQL=" + parseString);
         } else {
             String msg = "更新ARC_DZDA_INFO_FILES_S05状态失败-未修改;";
             backupAjxxOpLog(tranMgr, cnfDBExTranMgr, (String) fileTbMap.get("FILEID"), parseString, msg);
@@ -415,9 +434,9 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
         updateLogSql = BasicParamString.getParseString(updateLogSql, operationLog);
         if (cnfDBExTranMgr.isExistsData(selectSql)) {
             if (!cnfDBExTranMgr.ExecuteUpdateOnlyoneSQL(updateLogSql))
-                this.logger.info("日志更新失败！" + updateLogSql);
+                logger.info("日志更新失败！" + updateLogSql);
         } else if (!cnfDBExTranMgr.ExecuteUpdateOnlyoneSQL(logSql)) {
-            this.logger.info("日志插入失败！" + logSql);
+            logger.info("日志插入失败！" + logSql);
         }
     }
 
@@ -427,14 +446,14 @@ public class DataArchivingEtl09 implements EtlCustomRunInterface {
         String selectSql = "SELECT FILEID FROM AJQYERROR WHERE FILEID='" + fileid + "'";
         if (tranMgr.isExistsData(selectSql)) {
             if (tranMgr.ExecuteUpdateOnlyoneSQL(backUpdateErrorSql)) {
-                this.logger.info("流水号:" + fileid + "日志存在,进行更新:" + msg + "****已更新备份本次信息");
+                logger.info("流水号:" + fileid + "日志存在,进行更新:" + msg + "****已更新备份本次信息");
             } else {
-                this.logger.info(String.valueOf(getClass().getName()) + "日志备份失败！" + backUpdateErrorSql);
+                logger.info(getClass().getName() + "日志备份失败！" + backUpdateErrorSql);
             }
         } else if (tranMgr.ExecuteUpdateOnlyoneSQL(backUpErrorSql)) {
-            this.logger.info("流水号:" + fileid + "," + msg + "****已备份本次信息至AJQYERROR");
+            logger.info("流水号:" + fileid + "," + msg + "****已备份本次信息至AJQYERROR");
         } else {
-            this.logger.info(String.valueOf(getClass().getName()) + "日志备份失败！" + backUpErrorSql);
+            logger.info(getClass().getName() + "日志备份失败！" + backUpErrorSql);
         }
     }
 }
