@@ -191,11 +191,11 @@ public class OutterController {
         String FILE_BASE64 = fileToBase64("E:\\图片\\jay2.png");
         System.out.println("FILE_BASE64:" + FILE_BASE64);
 
-        FILE_BASE64="data:image/png;base64,/"+FILE_BASE64;
-
+        FILE_BASE64 = "data:image/png;base64,/" + FILE_BASE64;
 
 
     }
+
     @RequestMapping(value = {"/ocrDiscern"}, produces = {"application/json;charset=UTF-8"})
     @ResponseBody
     public String ocrDiscern(MultipartFile ocrImg, HttpServletRequest request) throws IOException {
@@ -329,7 +329,7 @@ public class OutterController {
                     return getResponse(false, "插入更新OCR主数据失败!\n" + sql, null);
                 }
                 String dd = JSONArray.fromObject(dataList).toString();
-                sql = "INSERT INTO OCR_RECOGNIZE_DATA_DETAILS (USER_CODE, RELATION_ID, TMPFIELD01, FILE_NAME, DATA) values('" + userCode + "', " + relationId + ", " + tmpfield01 + ", '" + FILE_NAME + "', '" + dd + "')";
+                sql = "INSERT INTO OCR_RECOGNIZE_DATA_DETAILS (USER_CODE, RELATION_ID, TMPFIELD01, FILE_NAME, DATA) values('" + userCode + "', '" + relationId + "', '" + tmpfield01 + "', '" + FILE_NAME + "', '" + dd + "')";
                 if (!this.dbTran.ExecuteUpdateOnlyoneSQL(sql)) {
                     this.dbTran.rollbackTran();
                     return getResponse(false, "插入OCR子数据失败!\n" + sql, null);

@@ -1,10 +1,12 @@
 package etl.bank;
 
-import basic.*;
+import basic.BasicFileUtil;
+import basic.BasicNumberUtil;
+import basic.BasicParamString;
+import basic.BasicStringUtil;
 import database.BasicLoadDbDynamicFileUtil;
 import database.DBExecuteTranMgr;
 import database.cnfConnection.cnfDBExecuteTranMgr;
-import database.databaseIDMgr;
 import docftp.docServerConfig;
 import docftp.javaclient.docClient;
 import etl.etlrun.EtlCustomRunInterface;
@@ -33,7 +35,7 @@ public class getBankPicEtl implements EtlCustomRunInterface {
             getYwxtDataSql = "select * from ARC_DZDA_BANK_INFO_S05 where dzda_flag='0' order by aj_date,id";
         }
         logger.info("查询待处理回单的sql：" + getYwxtDataSql);
-        BasicLoadDbDynamicFileUtil dbLoadFile = new BasicLoadDbDynamicFileUtil(dbTran, getBankPicEtl.class.getName());
+        BasicLoadDbDynamicFileUtil dbLoadFile = new BasicLoadDbDynamicFileUtil(cnfTran, getBankPicEtl.class.getName());
         Map<String, String> tmpMap = new HashMap<>();
         if (dbLoadFile.loadDbData(getYwxtDataSql)) {
             while (dbLoadFile.hasNext()) {
@@ -49,24 +51,26 @@ public class getBankPicEtl implements EtlCustomRunInterface {
                     markFlag(cnfTran, tmpMap);
                     continue;
                 }
+                tmpMap.put("AJ_YEAR", BasicStringUtil.left(tmpMap.get("AJ_DATE"), 4));
+
                 if (BasicStringUtil.isNullString(tmpMap.get("PDF_PATH"))) {
                     tmpMap.put("DZDA_FLAG", "2");
                     tmpMap.put("MESSAGE", "银行回单路径为空");
                     markFlag(cnfTran, tmpMap);
                     continue;
                 }
-                if (BasicStringUtil.isNullString(tmpMap.get("AJ_BRANCH"))) {
-                    tmpMap.put("DZDA_FLAG", "2");
-                    tmpMap.put("MESSAGE", "机构代码为空");
-                    markFlag(cnfTran, tmpMap);
-                    continue;
-                }
-                if (BasicStringUtil.isNullString(tmpMap.get("AJ_SCANBRANCH"))) {
-                    tmpMap.put("DZDA_FLAG", "2");
-                    tmpMap.put("MESSAGE", "扫描机构代码为空");
-                    markFlag(cnfTran, tmpMap);
-                    continue;
-                }
+//                if (BasicStringUtil.isNullString(tmpMap.get("AJ_BRANCH"))) {
+//                    tmpMap.put("DZDA_FLAG", "2");
+//                    tmpMap.put("MESSAGE", "机构代码为空");
+//                    markFlag(cnfTran, tmpMap);
+//                    continue;
+//                }
+//                if (BasicStringUtil.isNullString(tmpMap.get("AJ_SCANBRANCH"))) {
+//                    tmpMap.put("DZDA_FLAG", "2");
+//                    tmpMap.put("MESSAGE", "扫描机构代码为空");
+//                    markFlag(cnfTran, tmpMap);
+//                    continue;
+//                }
                 if (BasicStringUtil.isNullString(tmpMap.get("USERID"))) {
                     tmpMap.put("DZDA_FLAG", "2");
                     tmpMap.put("MESSAGE", "经办人代码为空");
@@ -79,7 +83,14 @@ public class getBankPicEtl implements EtlCustomRunInterface {
                     markFlag(cnfTran, tmpMap);
                     continue;
                 }
-                if (!BasicFileUtil.isExistFile(tmpMap.get("PDF_PATH")) || BasicFileUtil.getFileSize(tmpMap.get("PDF_PATH")) <= 0) {
+                String realPath = tmpMap.get("PDF_PATH");
+                System.out.println("业务表中所存文件路径为-----" + realPath);
+                if (realPath.contains("/remote/data/"))
+                    realPath = realPath.replace("/remote/data/", "Z:/");
+                System.out.println("业务表中所存文件路径为-----" + realPath);
+                tmpMap.put("PDF_PATH", realPath);
+
+                if (!BasicFileUtil.isExistFile(realPath) || BasicFileUtil.getFileSize(realPath) <= 0) {
                     tmpMap.put("DZDA_FLAG", "3");
                     tmpMap.put("MESSAGE", "根据银行回单路径未找到实际文件或文件大小为0");
                     markFlag(cnfTran, tmpMap);
@@ -87,9 +98,9 @@ public class getBankPicEtl implements EtlCustomRunInterface {
                 }
                 if (createAjxx(dbTran, tmpMap)) {
                     String existFileSql = "select 1 from loan_main_jnxx where aj_code ='" + tmpMap.get("AJ_CODE") + "' and jnxx_no=" + jnxxNo;
+                    tmpMap.put("JNXX_NO", jnxxNo);
+                    tmpMap.put("JNXX_TITLE", jnxxTitle);
                     if (!dbTran.isExistsData(existFileSql)) {
-                        tmpMap.put("JNXX_NO", jnxxNo);
-                        tmpMap.put("JNXX_TITLE", jnxxTitle);
                         String itemOder = dbTran.getFirstSQLFieldValue("select max(item_order)+1 from loan_main_jnxx where aj_code='" + tmpMap.get("AJ_CODE") + "'");
                         if (BasicStringUtil.isNullString(itemOder)) {
                             itemOder = "1";
@@ -162,40 +173,44 @@ public class getBankPicEtl implements EtlCustomRunInterface {
         System.out.println("ID=" + field01);
         String ajType = dbTran.getFirstSQLFieldValue("SELECT CODE FROM BASIC_DOC_INFO WHERE ID=(SELECT DOC_ID FROM BASIC_DOC_BUSINESS WHERE BUSINESS_CODE='JZPZ')");
         tmpMap.put("AJ_TYPE", ajType);
-        String sql = "select AJ_CODE,AJ_BRANCH,AJ_DATE from loan_main_ajxx where field01 = '" + field01 + "' and aj_type = '" + ajType + "' ";
+        String sql = "select AJ_CODE,AJ_BRANCH,AJ_DATE,AJ_YEAR from loan_main_ajxx where field01 = '" + field01 + "' and aj_type = '" + ajType + "' ";
         Map<String, String> result = dbTran.getSelectSQLFieldMap(sql);
         if (result == null || result.isEmpty()) {
-            System.out.println("凭证档案不存在需要创建临时档案----" + tmpMap.get("ID"));
-            String ajSaveTime = dbTran.getFirstSQLFieldValue("select doc_time from basic_doc_info where code ='" + ajType + "'");
-            if (BasicStringUtil.isNullString(ajSaveTime)) {
-                ajSaveTime = "4";
-            }
-            String ajBranch = tmpMap.get("AJ_BRANCH");
-            String ajScanBranch = tmpMap.get("AJ_SCANBRANCH");
-            String userCode = tmpMap.get("USERID");
-            String ajDate = tmpMap.get("AJ_DATE");
-            String ajNo = databaseIDMgr.getFieldNextValue(dbTran, "LOAN_MAIN_AJXX", "AJ_NO", "alaways", tmpMap.get("BANK05") + "-" + ajBranch + "-" + ajType);
-            ajNo = BasicStringUtil.fillLeftString(ajNo, 5, "0");
-            String ajCode = "303" + tmpMap.get("BANK05") + ajBranch + ajNo;
+            System.out.println("凭证档案不存在，field01：" + field01);
 
-            tmpMap.put("AJ_CODE", ajCode);
-            tmpMap.put("AJ_NAME", "银行回单");
-            tmpMap.put("AJ_DATE", ajDate);
-            tmpMap.put("AJ_YEAR", BasicStringUtil.left(tmpMap.get("AJ_DATE"), 4));
-            tmpMap.put("AJ_NO", ajNo);
-            tmpMap.put("AJ_BRANCH", ajBranch);
-            tmpMap.put("AJ_SCANBRANCH", ajScanBranch);
-            tmpMap.put("AJ_SCANMAN", userCode);
-            tmpMap.put("AJ_SAVETIME", ajSaveTime);
-            tmpMap.put("AJ_SCANDATE", BasicDateUtil.getCurrentDateString());
+//            System.out.println("凭证档案不存在需要创建临时档案----" + tmpMap.get("ID"));
+//            String ajSaveTime = dbTran.getFirstSQLFieldValue("select doc_time from basic_doc_info where code ='" + ajType + "'");
+//            if (BasicStringUtil.isNullString(ajSaveTime)) {
+//                ajSaveTime = "4";
+//            }
+//            String ajBranch = tmpMap.get("AJ_BRANCH");
+//            String ajScanBranch = tmpMap.get("AJ_SCANBRANCH");
+//            String userCode = tmpMap.get("USERID");
+//            String ajDate = tmpMap.get("AJ_DATE");
+//            String ajNo = databaseIDMgr.getFieldNextValue(dbTran, "LOAN_MAIN_AJXX", "AJ_NO", "alaways", tmpMap.get("BANK05") + "-" + ajBranch + "-" + ajType);
+//            ajNo = BasicStringUtil.fillLeftString(ajNo, 5, "0");
+//            String ajCode = "303" + tmpMap.get("BANK05") + ajBranch + ajNo;
+//
+//            tmpMap.put("AJ_CODE", ajCode);
+//            tmpMap.put("AJ_NAME", "银行回单");
+//            tmpMap.put("AJ_DATE", ajDate);
+//            tmpMap.put("AJ_YEAR", BasicStringUtil.left(tmpMap.get("AJ_DATE"), 4));
+//            tmpMap.put("AJ_NO", ajNo);
+//            tmpMap.put("AJ_BRANCH", ajBranch);
+//            tmpMap.put("AJ_SCANBRANCH", ajScanBranch);
+//            tmpMap.put("AJ_SCANMAN", userCode);
+//            tmpMap.put("AJ_SAVETIME", ajSaveTime);
+//            tmpMap.put("AJ_SCANDATE", BasicDateUtil.getCurrentDateString());
 
-            String insertAjxxSql = "INSERT INTO LOAN_MAIN_AJXX (AJ_CODE,AJ_NAME,AJ_YEAR,AJ_TYPE,AJ_NO,AJ_DATE,AJ_BRANCH,AJ_SCANBRANCH,AJ_SCANMAN,AJ_SAVETIME,AJ_SCANDATE,FIELD01,FIELD02,FIELD03,FIELD04) VALUES ('{:AJ_CODE}','{:AJ_NAME}','{:AJ_YEAR}','{:AJ_TYPE}','{:AJ_NO}','{:AJ_DATE}','{:AJ_BRANCH}','{:AJ_SCANBRANCH}','{:AJ_SCANMAN}','{:AJ_SAVETIME}','{:AJ_SCANDATE}','{:BANK01}','{:FIELD02}','{:FIELD03}','{:FIELD01}')";
-            if (dbTran.ExecuteUpdateOnlyoneSQL(BasicParamString.getParseString(insertAjxxSql, tmpMap))) {
-                System.out.println("档案创建成功");
-                retFlag = true;
-            } else {
-                this.logger.info("创建档案失败了");
-            }
+//            String insertAjxxSql = "INSERT INTO LOAN_MAIN_AJXX (AJ_CODE,AJ_NAME,AJ_YEAR,AJ_TYPE,AJ_NO,AJ_DATE,AJ_BRANCH,AJ_SCANBRANCH,AJ_SCANMAN,AJ_SAVETIME,AJ_SCANDATE,FIELD01,FIELD02,FIELD03,FIELD04) VALUES ('{:AJ_CODE}','{:AJ_NAME}','{:AJ_YEAR}','{:AJ_TYPE}','{:AJ_NO}','{:AJ_DATE}','{:AJ_BRANCH}','{:AJ_SCANBRANCH}','{:AJ_SCANMAN}','{:AJ_SAVETIME}','{:AJ_SCANDATE}','{:BANK01}','{:FIELD02}','{:FIELD03}','{:FIELD01}')";
+//            if (dbTran.ExecuteUpdateOnlyoneSQL(BasicParamString.getParseString(insertAjxxSql, tmpMap))) {
+//                System.out.println("档案创建成功");
+//                retFlag = true;
+//            } else {
+//                this.logger.info("创建档案失败了");
+//            }
+            return false;
+
         } else {
             System.out.println("凭证档案存在ajcode" + result.get("AJ_CODE"));
 
