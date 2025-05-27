@@ -15,19 +15,31 @@ public class PostTest {
 //    private static final String ROOT_PATH = "H:\\北京网智易通\\AI稽核\\OCR图片\\通用\\身份证30";
 
     public static void main(String[] args) throws IOException {
+        String token = sendPostRequestToken("{\n" +
+                "  \"appId\": \"dzdatest\",\n" +
+                "  \"userCode\": \"admin\"\n" +
+                "}");
+
+        if (token == null || "null".equalsIgnoreCase(token)) {
+            System.out.println("token为空");
+            return;
+        }
+        token = token.replaceAll("\"", "");
+        System.out.println("token = " + token);
 
         // 创建固定大小的线程池（3个线程）
-        ExecutorService executor = Executors.newFixedThreadPool(3);
+        ExecutorService executor = Executors.newFixedThreadPool(5);
 
         // 提交多个 Runnable 任务（Lambda 表达式）
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 200; i++) {
             String json = "{\n" +
                     "  \"systemCode\": \"YWXT\"\n" +
                     "}";
 
             final int taskId = i + 1;
+            final String finalToken = token;
             executor.submit(() -> {
-                sendPostRequest(json);
+                sendPostRequest(json, finalToken);
                 System.out.println("任务 " + taskId + " 开始执行，线程：" + Thread.currentThread().getName());
 //                try {
 //
@@ -45,16 +57,14 @@ public class PostTest {
     }
 
 
-    private static void sendPostRequest(String base64Data) {
+    private static void sendPostRequest(String base64Data, String token) {
         try {
             URL url = new URL(TARGET_URL);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setDoOutput(true);
-            conn.addRequestProperty("nsauthorization", "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzd29yZCI6IjRiZWU4ZjE1MDZhZThlOTMzMmNjMTRiYzI1MTI0Nzk1ZDliYTkwNTg0ZWQwZDljMzZjOTcyNDZmMzBjYzI0YzljZGNkYjllMTY3NDM2M2UzOTQ1ZWZhNjFiNzVhYWNkOTI3Zjk5MDExNzhkNzlmMTYwNWE2MjM0M2ZkYTZhODQyYmRkOGI5MzAzMGNhMzlkNzYyYzc2MWQ5NmU0MTUzMGE1OTkyM2ZkMTc3YmNkMzZmZTZkYmYwZTA0MTQxZDkyYmQyOTMwYWVkNzAwYTRhNzFiZTg3NmQ2MmQ3ZTk5MTkyZGNkZGMzOWQ1OWM3MDQ1NWUzZmMzNjg2NTUwMzlhZjA1NjU1YzVjMjEzZDUzYmE0ZTNhY2JmYWU1ZWRlN2IzM2RiYWUwYmM1M2Q0ZGE3N2IxOWUwOGJkZjJiZDNjZjVmZWUyYzI0NTk0YWQyNTk5ZDdkNjBmNTRkZDdjNmY1NmJkZGY5YzFlZWM4YWYwZmI5YmZjMmEwMGVmOWU5MGMxZjJiYTIxZjI2NjFhNzllMDJkZWUzNzkxNmUxZWMyNzhhMWIyMDY4NDk3YmYwYzk2MjUyNjMwZTEzYmM1MTY4MjRmODVjNmRkMGZiMmM2NTI5YzY4M2I4NWMzODdiZTk1NjA4ZWQ5OTIxYTc5YWM4NTgyMjFkY2FiM2VkMjY4OWI1IiwiZXhwIjoxNzQ3NzI4NjYzLCJpYXQiOjE3NDc3MjUwNjN9.YkaQAdUZ3bdfk11JG-2bszvFQQTtUsUdVhQJ2XXUn3s");
-
-
+            conn.addRequestProperty("nsauthorization", token);
             try (OutputStream os = conn.getOutputStream()) {
                 byte[] input = base64Data.getBytes(StandardCharsets.UTF_8);
                 os.write(input, 0, input.length);
@@ -68,11 +78,35 @@ public class PostTest {
 
 // 1. String转JSON对象
             JsonNode jsonNode = mapper.readTree(responseBody);
-            System.out.printf("响应码: %d | data: %s%n",
-                    responseCode, jsonNode.get("data").size());
+            System.out.printf("响应码: %d | data: %s%n", responseCode, jsonNode.get("data").size());
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+
+    private static String sendPostRequestToken(String base64Data) {
+        try {
+            URL url = new URL("http://192.168.20.96/sword/call/getAppToken");
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setDoOutput(true);
+            try (OutputStream os = conn.getOutputStream()) {
+                byte[] input = base64Data.getBytes(StandardCharsets.UTF_8);
+                os.write(input, 0, input.length);
+            }
+
+            String responseBody = readResponse(conn); // 新增响应内容读取
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode jsonNode = mapper.readTree(responseBody);
+            if (jsonNode.get("data") != null) {
+                return String.valueOf(jsonNode.get("data").get("tokenValue"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     // 新增响应内容读取方法
