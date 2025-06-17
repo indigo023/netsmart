@@ -1,14 +1,10 @@
 package docftp.docTrigger;
 
-import basic.BasicJsonUtil;
 import basic.BasicStringUtil;
 import org.apache.log4j.Logger;
 public class DoNotDeleteFiles implements CustomFileTriggerInterface {
     private final Logger log = Logger.getLogger(DoNotDeleteFiles.class.getName());
 
-    public static void main(String[] args) {
-        BasicJsonUtil.getMapFromJson()
-    }
     public boolean fileTriggerExecute(FileTriggerField field) {
         String user = field.env.getParameter("user");//libo 登录用户名
         String usercode = field.env.getParameter("usercode");//libo 登录用户名
