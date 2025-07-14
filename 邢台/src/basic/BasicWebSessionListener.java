@@ -24,16 +24,16 @@ public class BasicWebSessionListener implements HttpSessionListener {
     }
 
     public void sessionDestroyed(HttpSessionEvent paramHttpSessionEvent) {
-        HttpSession httpSession=paramHttpSessionEvent.getSession();
+        HttpSession httpSession = paramHttpSessionEvent.getSession();
         String str = String.valueOf(httpSession.getAttribute("SessionUserCode"));
-        System.out.println("str:"+str);
-        String userId= DBExecuteMgr.getFirstSQLFieldValue("select id from users where name='"+str+"'");
-        System.out.println("userId:"+userId);
+        System.out.println("str:" + str);
+        String userId = DBExecuteMgr.getFirstSQLFieldValue("select id from users where name='" + str + "'");
+        System.out.println("userId:" + userId);
         WebSocket webSocket = WebSocket.clients.get(str);
-        System.out.println("webSocket:"+webSocket);
+        System.out.println("webSocket:" + webSocket);
 
-            webSocket.session.getAsyncRemote().sendText("id为"+userId+",用户名:"+str+"已退出登录");
-            //webSocket.onMessage("id为"+userId+",用户名:"+str+"已退出登录");
+        webSocket.session.getAsyncRemote().sendText("id为" + userId + ",用户名:" + str + "已退出登录");
+        //webSocket.onMessage("id为"+userId+",用户名:"+str+"已退出登录");
 
         if ((httpSession = paramHttpSessionEvent.getSession()) != null)
             logout(httpSession);
@@ -45,7 +45,7 @@ public class BasicWebSessionListener implements HttpSessionListener {
         Object object = null;
         int i = 0;
         try {
-            if (BasicStringUtil.isNotNullString(str = (String)paramHttpSession.getAttribute("SessionUserCode")))
+            if (BasicStringUtil.isNotNullString(str = (String) paramHttpSession.getAttribute("SessionUserCode")))
                 i = OracleUserMgrProcedure.LogoutProcedure(str);
             if (i != 0)
                 _$1.error(String.valueOf(str) + " Logout error!");

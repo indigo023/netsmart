@@ -66,7 +66,7 @@ public class UploadPicAction extends HttpServlet {
         String field01 = "";
         String businessCode = "";
         JSONArray wjxx = new JSONArray();
-        String fileName ;
+        String fileName;
         String fileType = "";
         String filePath;
         String ajCode;
@@ -88,7 +88,7 @@ public class UploadPicAction extends HttpServlet {
             inputStream.read(bytes);
             //3.将数组转换成字符串或者是对象（这里是转成字符串）
             String s = new String(bytes, "utf-8");
-            System.out.println("s---" + s);
+            logger.info("s---" + s);
             // 5.字符串转换成对象（或字典）
             ObjectMapper objectMapper = new ObjectMapper();
             HashMap<String, String> map = objectMapper.readValue(s, HashMap.class);
@@ -98,7 +98,7 @@ public class UploadPicAction extends HttpServlet {
             businessCode = map.get("YWLXDM");
             wjxx = JSONArray.fromObject(map.get("WJXX"));
 
-            System.out.println("map---" + map);
+            logger.info("map---" + map);
         } catch (Exception e) {
             logger.error("程序异常");
             e.printStackTrace();
@@ -107,8 +107,8 @@ public class UploadPicAction extends HttpServlet {
 
         try {
             reqJson = CommonUtil.getPostParameters(request);
-            System.out.println("---------------接收参数");
-            System.out.println(reqJson.toString());
+            logger.info("---------------接收参数");
+//            logger.info(reqJson.toString());
             reqMap = CommonUtil.getMapByJson(reqJson, true);
             field01 = (String) reqMap.get("YWLSH");
             businessCode = (String) reqMap.get("YWLXDM");
@@ -116,12 +116,13 @@ public class UploadPicAction extends HttpServlet {
 
         } catch (Exception e) {
             e.printStackTrace();
+            logger.error("传参格式有误: " + reqJson);
         }
 
         if (!(reqJson == null)) {
             if (!wjxx.isEmpty()) {
                 DBExecuteTranMgr tranMgr = new DBExecuteTranMgr();
-                System.out.println("接收参数---YWLSH:" + field01 + ",YWLXDM:" + businessCode);
+                logger.info("接收参数---YWLSH:" + field01 + ",YWLXDM:" + businessCode);
                 if (BasicStringUtil.isNotNullString(field01, businessCode)) {
                     String ajType = tranMgr.getFirstSQLFieldValue("select code from basic_doc_info where id = (select doc_id from basic_doc_business where business_code ='" + businessCode + "')");
                     if (BasicStringUtil.isNotNullString(ajType)) {
@@ -132,18 +133,22 @@ public class UploadPicAction extends HttpServlet {
                             String fileBase = "";
                             if (fileList.size() > 0) {
                                 for (Map<String, String> map : fileList) {
+
                                     // Map wjMap = new HashMap();
                                     for (String key : map.keySet()) {
                                         //wjMap.put(key, map.get(key));
-
+//                                        logger.info("文件参数map：   "+map);
                                         if ("attachType".equals(key)) {//文件后缀名
                                             fileType = map.get(key);
+                                            logger.info("attachType：   " + fileType);
                                         }
                                         if ("mlbh".equals(key)) {//目录编号
                                             jnxxNo = map.get(key);
+                                            logger.info("mlbh：   " + jnxxNo);
                                         }
                                         if ("clmc".equals(key)) {//材料名称
                                             clmc = map.get(key);
+                                            logger.info("clmc：   " + clmc);
                                         }
                                         if ("attachBody".equals(key)) {//文件base64字符串
                                             fileBase = map.get(key);
@@ -190,7 +195,7 @@ public class UploadPicAction extends HttpServlet {
                                                 }
                                             } else {
                                                 code = "0";
-                                                message = "打开案卷失败！档案编号：" + ajCode + "，目录编号：" + jnxxNo;
+                                                message = "打开案卷失败！目录编号可能不存在，档案编号：" + ajCode + "，目录编号：" + jnxxNo;
                                                 logger.error("message:" + message);
                                                 logger.error(client.getMessage());
                                                 uploadFlag = false;

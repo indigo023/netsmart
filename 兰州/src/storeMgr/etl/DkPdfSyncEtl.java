@@ -16,21 +16,36 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DkPdfSyncEtl implements EtlCustomRunInterface {
-    private static final String ajxxTableName = "LOAN_SIGN_RECORD";
+    //    private static final String ajxxTableName = "LOAN_SIGN_RECORD";
     private static final Logger log = Logger.getLogger(DkPdfSyncEtl.class.getName());
     private static final Map<String, String> map = new HashMap<>();
     private static final int port = 21;
 
+    //测试ftp： 地址: 192.168.100.60  用户名: lzwtcs  密码; lzwtcs  端口：21
+    //生产ftp： 地址: 192.168.101.63  用户名: lzgjjhf  密码; lzgjjhf  端口：21
+
     //测试
-//    private static final String ip = "192.168.100.60";
-//    private static final String username = "lzwtcs";
-//    private static final String password = "lzwtcs";
+    private static final String ip = "192.168.100.60";
+    private static final String username = "lzwtcs";
+    private static final String password = "lzwtcs";
 
     //生产
-    private static final String ip = "192.168.101.63";
-    private static final String username = "lzgjjhf";
-    private static final String password = "lzgjjhf";
+//    private static final String ip = "192.168.101.63";
+//    private static final String username = "lzgjjhf";
+//    private static final String password = "lzgjjhf";
 
+
+    public static void main(String[] args) {
+        docClient client = getDocClient();
+        if (client != null) {
+            System.out.println(client.insertDocJnxx("20231008248702000021", "111", "cscs"));
+            log.info("添加案卷信息成功");
+
+            client.disConnectServer();
+        } else {
+            log.error("文档服务连接失败");
+        }
+    }
 
     static {
         map.put("1", "D5");//借款合同
@@ -38,6 +53,20 @@ public class DkPdfSyncEtl implements EtlCustomRunInterface {
         map.put("3", "D18");//发送贷款授权委托书
         map.put("4", "D17");//发送贷款确认书
         map.put("5", "D6");//不动产权证/证明
+        map.put("6", "D20");//历史贷款征信上报授权书
+        map.put("7", "D21");//住房公积金个人住房贷款收款人银行开户情况证明等
+        map.put("8", "D2");//申请人身份证件或有效身份证明（父母）
+        map.put("9", "D22");//个人存（取）款凭条。购房人提供的向售房人支付购房首付款的银行流水单
+        map.put("10", "D14");//申请人户口簿首页、本人页、变更页（父母）
+        map.put("11", "D23");//个人征信查询授权书
+        map.put("12", "D24");//贷款用途说明
+        map.put("13", "D25");//个人住房公积金贷款申请表
+        map.put("14", "D26");//贷款还款账户资料
+        map.put("15", "D27");//贷款担保资料
+        map.put("16", "D15");//婚姻状况证明
+        map.put("17", "D8");//其他
+        map.put("18", "D9");//房产评估报告
+
     }
 
 
@@ -92,49 +121,63 @@ public class DkPdfSyncEtl implements EtlCustomRunInterface {
                             jnxxNo = dbTranMgr.getFirstSQLFieldValue("select ID from loan_main_ajxxname where aj_type='" + ajType + "' and YWLX='" + map.get(mainMap.get("YWLX")) + "'");
                         }
                         if (BasicStringUtil.isNotNullString(jnxxNo)) {
-                            String fullFilePath = mainMap.get("FILEPATH");
-                            String str = mainMap.get("FILENAME");
-                            String result = "";
-                            if (BasicStringUtil.isNotNullString(fullFilePath) && BasicStringUtil.isNotNullString(str)) {
-                                char delimiter = '.';
-                                int index = str.indexOf(delimiter);
-                                if (index != -1) {
-                                    result = str.substring(0, index);
-                                }
-
-                                FtpUtil ftpUtil = new FtpUtil(ip, port, username, password);
-                                String localFilePath = BasicFileUtil.getMakeFilePath(getRootTempPath(), BasicFileUtil.getFileName(fullFilePath));
-                                if (ftpUtil.downloadFile(fullFilePath, localFilePath)) {
-                                    if (BasicFileUtil.isExistFile(localFilePath) && BasicFileUtil.getFileSize(localFilePath) > 0) {
-                                        if (fileUpload(ajCode, jnxxNo, localFilePath, result)) {
-                                            flag = true;
-                                            msg = "文件上传成功！";
+                            String title = dbTranMgr.getFirstSQLFieldValue("select NAME from loan_main_ajxxname where ID='" + jnxxNo + "'");
+                            docClient client = getDocClient();
+                            if (client != null) {
+                                if (client.insertDocJnxx(ajCode, jnxxNo, title)) {
+                                    log.info("添加案卷目录" + title + "成功");
+                                    String fullFilePath = mainMap.get("FILEPATH");
+                                    String str = mainMap.get("FILENAME");
+                                    String result = "";
+                                    if (BasicStringUtil.isNotNullString(fullFilePath) && BasicStringUtil.isNotNullString(str)) {
+                                        char delimiter = '.';
+                                        int index = str.indexOf(delimiter);
+                                        if (index != -1) {
+                                            result = str.substring(0, index);
+                                        }
+                                        FtpUtil ftpUtil = new FtpUtil(ip, port, username, password);
+                                        String localFilePath = BasicFileUtil.getMakeFilePath(getRootTempPath(), BasicFileUtil.getFileName(fullFilePath));
+                                        if (ftpUtil.downloadFile(fullFilePath, localFilePath)) {
+                                            if (BasicFileUtil.isExistFile(localFilePath) && BasicFileUtil.getFileSize(localFilePath) > 0) {
+                                                if (fileUpload(ajCode, jnxxNo, localFilePath, result)) {
+                                                    flag = true;
+                                                    msg = "文件上传成功！";
+                                                } else {
+                                                    flag = false;
+                                                    msg = "文件上传失败，请检查档案系统日志!";
+                                                    log.error(msg);
+                                                }
+                                            } else {
+                                                flag = false;
+                                                msg = "文件不存在或大小为0!" + localFilePath;
+                                                log.error(msg);
+                                            }
+                                            // 关闭连接
+                                            ftpUtil.disconnect();
                                         } else {
                                             flag = false;
-                                            msg = "文件上传失败，请检查档案系统日志!";
+                                            msg = "ftp文件下载失败!" + fullFilePath;
                                             log.error(msg);
                                         }
                                     } else {
                                         flag = false;
-                                        msg = "文件不存在或大小为0!" + localFilePath;
+                                        msg = "文件路径或文件名为空！FILEPATH = " + fullFilePath + ",FILENAME = " + str;
                                         log.error(msg);
                                     }
-                                    // 关闭连接
-                                    ftpUtil.disconnect();
                                 } else {
                                     flag = false;
-                                    msg = "ftp文件下载失败!" + fullFilePath;
+                                    msg = "添加案卷目录成功!" + client.getMessage();
                                     log.error(msg);
                                 }
+                                client.disConnectServer();
                             } else {
                                 flag = false;
-                                msg = "文件路径或文件名为空！FILEPATH = " + fullFilePath + ",FILENAME = " + str;
+                                msg = "文档服务连接失败!";
                                 log.error(msg);
                             }
-
                         } else {
                             flag = false;
-                            msg = "档案目录不存在!ywlx:" + mainMap.get("YWLX");
+                            msg = "档案目录未配置!ywlx:" + mainMap.get("YWLX") + "," + map.get(mainMap.get("YWLX"));
                             log.error(msg);
                         }
                     } else {
@@ -257,7 +300,7 @@ public class DkPdfSyncEtl implements EtlCustomRunInterface {
         return rootTempPath;
     }
 
-    public docClient getDocClient() {
+    public static docClient getDocClient() {
         docClient client = new docClient();
         String ip = systemConfigMgr.getConfigString("docsvrconfig.docsvraddr");
         int port = BasicNumberUtil.getNumber(systemConfigMgr.getConfigString("docsvrconfig.docsvrport"));
