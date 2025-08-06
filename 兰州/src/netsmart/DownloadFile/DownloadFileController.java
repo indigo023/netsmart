@@ -33,7 +33,7 @@ public class DownloadFileController extends HttpServlet {
     private static final Map<String, String> map = new HashMap<>();
 
     static {
-        map.put("BDC", "('D1','D2','D3','D4','D5','D6','D7','D8','D9')");//不动产获取目录
+        map.put("BDC", "('D1','D2','D3','D4','D5','D6','D7','D8','D9','D28')");//不动产获取目录
         map.put("SW", "('D3','D6','D9','D14','D15','D16')");//税务获取目录
     }
 

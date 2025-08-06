@@ -32,9 +32,16 @@ public class DocSignController {
     Logger logger = Logger.getLogger(getClass());
 
     public static void main(String[] args) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("a", "a");
+        map.put("b", "b");
+        System.out.println(map.get("a"));
+        System.out.println(String.valueOf(map.get("c")));
+        System.out.println(map.get("c").toString());
 
         System.out.println("123 = " + 123);
     }
+
 
     @RequestMapping(value = {"/appendFile"}, produces = {"text/json;charset=UTF-8"})
     @ResponseBody

@@ -25,14 +25,14 @@ public class DkPdfSyncEtl implements EtlCustomRunInterface {
     //生产ftp： 地址: 192.168.101.63  用户名: lzgjjhf  密码; lzgjjhf  端口：21
 
     //测试
-    private static final String ip = "192.168.100.60";
-    private static final String username = "lzwtcs";
-    private static final String password = "lzwtcs";
+//    private static final String ip = "192.168.100.60";
+//    private static final String username = "lzwtcs";
+//    private static final String password = "lzwtcs";
 
     //生产
-//    private static final String ip = "192.168.101.63";
-//    private static final String username = "lzgjjhf";
-//    private static final String password = "lzgjjhf";
+    private static final String ip = "192.168.101.63";
+    private static final String username = "lzgjjhf";
+    private static final String password = "lzgjjhf";
 
 
     public static void main(String[] args) {
@@ -65,7 +65,7 @@ public class DkPdfSyncEtl implements EtlCustomRunInterface {
         map.put("15", "D27");//贷款担保资料
         map.put("16", "D15");//婚姻状况证明
         map.put("17", "D8");//其他
-        map.put("18", "D9");//房产评估报告
+        map.put("18", "D28");//房产评估报告
 
     }
 
@@ -78,7 +78,6 @@ public class DkPdfSyncEtl implements EtlCustomRunInterface {
         DBExecuteTranMgr dbTranMgr = new DBExecuteTranMgr(DkPdfSyncEtl.class.getName());
 
         cnfDBExecuteTranMgr cnfDb = new cnfDBExecuteTranMgr("ZJB");
-        String msg = "";
         String ajxxSql = "select ywdjh,\n" +
                 "       filename as filename,\n" +
                 "       (case\n" +
@@ -101,6 +100,8 @@ public class DkPdfSyncEtl implements EtlCustomRunInterface {
         log.info("同步网厅贷款PDF文件开始查询数据>>>>>" + ajxxSql);
         if (dbLoadFile.loadDbData(ajxxSql, 200)) {
             while (dbLoadFile.hasNext()) {
+                String msg = "";
+
                 if (etlField.IsStopRunFlag()) {
                     log.info("同步网厅贷款PDF文件——————手动停止!");
                     return 1;
@@ -124,7 +125,15 @@ public class DkPdfSyncEtl implements EtlCustomRunInterface {
                             String title = dbTranMgr.getFirstSQLFieldValue("select NAME from loan_main_ajxxname where ID='" + jnxxNo + "'");
                             docClient client = getDocClient();
                             if (client != null) {
-                                if (client.insertDocJnxx(ajCode, jnxxNo, title)) {
+                                if (!dbTranMgr.isExistsData("select 1 from loan_main_jnxx where jnxx_no='" + jnxxNo + "' and aj_code='" + ajCode + "'")) {
+                                    if (!client.insertDocJnxx(ajCode, jnxxNo, title)) {
+                                        flag = false;
+                                        msg = "添加案卷目录失败!" + client.getMessage();
+                                        log.error(msg);
+                                    }
+                                }
+
+                                if (msg.isEmpty()) {
                                     log.info("添加案卷目录" + title + "成功");
                                     String fullFilePath = mainMap.get("FILEPATH");
                                     String str = mainMap.get("FILENAME");
@@ -164,12 +173,10 @@ public class DkPdfSyncEtl implements EtlCustomRunInterface {
                                         msg = "文件路径或文件名为空！FILEPATH = " + fullFilePath + ",FILENAME = " + str;
                                         log.error(msg);
                                     }
-                                } else {
-                                    flag = false;
-                                    msg = "添加案卷目录成功!" + client.getMessage();
-                                    log.error(msg);
+
+                                    client.disConnectServer();
                                 }
-                                client.disConnectServer();
+
                             } else {
                                 flag = false;
                                 msg = "文档服务连接失败!";
